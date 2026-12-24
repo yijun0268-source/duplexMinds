@@ -1,7 +1,0 @@
-#!/usr/bin/env bash
-set -euo pipefail
-opcr_full_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../../.." && pwd)"
-export PYTHONPATH="$opcr_full_root/code/OPCR-FULL/src:$opcr_full_root/code/OPCR/.deps${PYTHONPATH:+:$PYTHONPATH}"
-export PYTHONDONTWRITEBYTECODE=1
-cd "$opcr_full_root"
-exec "$opcr_full_root/inference_voicechat/.venv-ppu/bin/python" -B -m opcr_full.cli "$@"

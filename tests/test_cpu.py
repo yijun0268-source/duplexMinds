@@ -5,11 +5,12 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "code/OPCR-FULL/src"))
+sys.path.insert(0, str(ROOT / "DuplexMinds/src"))
 
 from examples.score_turn import score_turn
 from opcr_full.config import load_config
 from opcr_full.data.schema import model_view
+from opcr_full.paths import WORK, path
 from opcr_full.rewards.interaction import measure
 from opcr_full.rollout.protocol import parse_calls
 
@@ -62,6 +63,14 @@ class TurnTests(unittest.TestCase):
         self.assertEqual(cfg["training"]["world_size"], 8)
         self.assertEqual(cfg["opcr"]["G"], 4)
         self.assertEqual(cfg["opcr"]["K"], 4)
+
+    def test_training_workspace_paths(self):
+        self.assertEqual(WORK, ROOT / "DuplexMinds")
+        self.assertTrue((WORK / "src/opcr_full/cli.py").is_file())
+        self.assertEqual(path("DuplexMinds/runs/example", write=True), WORK / "runs/example")
+        self.assertEqual(path("code/hf/example", write=True), ROOT / "code/hf/example")
+        with self.assertRaises(ValueError):
+            path("DuplexMinds/../README.md", write=True)
 
 
 if __name__ == "__main__":

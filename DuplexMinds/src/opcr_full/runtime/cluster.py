@@ -162,7 +162,7 @@ def launch(cfg, config_path, resume=False):
             "import base64,json,os,pathlib,subprocess; "
             f"d=json.loads(base64.b64decode('{encoded}')); "
             "root=pathlib.Path(d['root']); log=root/d['log']; log.parent.mkdir(parents=True,exist_ok=True); "
-            "env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(root/'code/OPCR-FULL/src'),str(root/'code/OPCR/.deps')]),PYTHONDONTWRITEBYTECODE='1'); "
+            "env=dict(os.environ,PYTHONPATH=os.pathsep.join([str(root/'DuplexMinds/src'),str(root/'code/OPCR/.deps')]),PYTHONDONTWRITEBYTECODE='1'); "
             "p=subprocess.Popen([str(root/d['python']),*d['arguments']],cwd=root,env=env,"
             "stdin=subprocess.DEVNULL,stdout=log.open('a'),stderr=subprocess.STDOUT,start_new_session=True); "
             "print('OPCR_LAUNCH_JSON '+json.dumps({'pid':p.pid,'log':str(log)}),flush=True)"

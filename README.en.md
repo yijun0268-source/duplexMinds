@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="README.md">简体中文</a> ·
-  <a href="https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4">Download 4K</a> ·
+  <a href="#demo">Watch demo</a> ·
   <a href="#quick-start">Quick start</a> ·
   <a href="#inference-and-training">Inference and training</a> ·
   <a href="LICENSE">MIT</a>
@@ -16,15 +16,9 @@
 
 When someone says “yeah” in the middle of a recipe, the speaker can keep going. When they say “actually, I’m out of eggs,” the speaker needs to stop and adapt. DuplexMinds studies how a voice agent can tell the difference and decide when to ask another model for help.
 
-<p align="center">
-  <a href="https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4">
-    <img src="docs/media/blue-hour.gif" width="920" alt="A spoken request becomes a Blue Hour jazz concert page with a ticket button">
-  </a>
-  <br>
-  <sub>03:48 · From a spoken request to the Blue Hour concert page</sub>
-</p>
-
 ## Demo
+
+https://github.com/user-attachments/assets/f571a1a3-5d7c-421e-9412-0f49e3118f95
 
 **04:47** &nbsp; [Download 720p · 19 MB](https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4) &nbsp;·&nbsp; [Download 4K · 98 MB](https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4) &nbsp;·&nbsp; [Recording notes and checksum](docs/media/README.md)
 
@@ -45,9 +39,9 @@ The **Frontbrain** handles speech and conversational timing. It can answer immed
 
 | Question | Implementation |
 | --- | --- |
-| Did the agent respond appropriately to an interruption? | [Interaction scoring](code/OPCR-FULL/src/opcr_full/rewards/interaction.py) checks stop and continuation events in 80 ms text frames. |
-| Was delegation worth the cost? | The [collector](code/OPCR-FULL/src/opcr_full/rollout/collector.py) samples probes and candidates under the same policy. The [scorer](code/OPCR-FULL/src/opcr_full/rollout/scoring.py) compares outcomes. |
-| How does feedback update the model? | [Group advantages](code/OPCR-FULL/src/opcr_full/rewards/advantages.py) prioritize task outcomes. The [FSDP trainer](code/OPCR-FULL/src/opcr_full/training/trainer.py) updates the full front model. |
+| Did the agent respond appropriately to an interruption? | [Interaction scoring](DuplexMinds/src/opcr_full/rewards/interaction.py) checks stop and continuation events in 80 ms text frames. |
+| Was delegation worth the cost? | The [collector](DuplexMinds/src/opcr_full/rollout/collector.py) samples probes and candidates under the same policy. The [scorer](DuplexMinds/src/opcr_full/rollout/scoring.py) compares outcomes. |
+| How does feedback update the model? | [Group advantages](DuplexMinds/src/opcr_full/rewards/advantages.py) prioritize task outcomes. The [FSDP trainer](DuplexMinds/src/opcr_full/training/trainer.py) updates the full front model. |
 | How do I get text replies from audio files? | [VoiceChat inference](inference_voicechat/run_audio_inference.py) reads an audio manifest and writes predictions to JSONL. |
 
 ## Quick start
@@ -70,7 +64,7 @@ The [example](examples/score_turn.py) holds four synthetic candidate verdicts fi
 | 1 / 4 | 1.000 | 1.275 | Useful handoff |
 | 4 / 4 | 1.000 | 0.900 | Direct answer |
 
-In the [verified handoff reward](code/OPCR-FULL/src/opcr_full/rewards/world.py), a useful handoff earns a one-time bonus of `0.5 × (1 − probe success rate)` in this example. Each call costs `0.1`. These numbers illustrate the scoring rule. They do not measure model accuracy.
+In the [verified handoff reward](DuplexMinds/src/opcr_full/rewards/world.py), a useful handoff earns a one-time bonus of `0.5 × (1 − probe success rate)` in this example. Each call costs `0.1`. These numbers illustrate the scoring rule. They do not measure model accuracy.
 
 ## Inference and training
 
@@ -107,7 +101,7 @@ Read `prediction` and `finish_reason` from the output. Subsequent runs skip IDs 
 <details>
 <summary><strong>Inspect the two-node training plan on CPU</strong></summary>
 
-Set `PYTHONPATH` to `code/OPCR-FULL/src` with `export PYTHONPATH=code/OPCR-FULL/src` on Unix or `$env:PYTHONPATH = "code/OPCR-FULL/src"` in PowerShell.
+Set `PYTHONPATH` to `DuplexMinds/src` with `export PYTHONPATH=DuplexMinds/src` on Unix or `$env:PYTHONPATH = "DuplexMinds/src"` in PowerShell.
 
 ```bash
 python -m opcr_full.cli --config examples/plan.yaml plan
@@ -115,7 +109,7 @@ python -m opcr_full.cli --config examples/plan.yaml plan
 
 The [sample plan](examples/plan.yaml) assigns 8 GPUs to training, 5 to policy sampling, 2 to judging and 1 to a frozen reference model. The planner only checks configuration constraints. It prints `"training_launched": false`.
 
-Training requires a complete experiment configuration, [turn-level data](code/OPCR-FULL/src/opcr_full/data/loader.py), audio, checkpoints, a local judge, `DPO/prompt_v2.py` and three templates under `code/OPCR-FULL/src/opcr_full/judging/prompt_templates/` named `backbrain.md`, `handoff.md` and `grounding.md`. The [launcher](code/OPCR-FULL/src/opcr_full/runtime/cluster.py) targets Alibaba Cloud PAI-DLC using shared storage and an authenticated CLI. The example plan cannot launch a training job.
+Training requires a complete experiment configuration, [turn-level data](DuplexMinds/src/opcr_full/data/loader.py), audio, checkpoints, a local judge, `DPO/prompt_v2.py` and three templates under `DuplexMinds/src/opcr_full/judging/prompt_templates/` named `backbrain.md`, `handoff.md` and `grounding.md`. The [launcher](DuplexMinds/src/opcr_full/runtime/cluster.py) targets Alibaba Cloud PAI-DLC using shared storage and an authenticated CLI. The example plan cannot launch a training job.
 
 </details>
 

@@ -3,7 +3,7 @@
 schema_version: opcr_full_training_v1
 run:
   name: example
-  directory: code/OPCR-FULL/runs/example
+  directory: DuplexMinds/runs/example
   weights_directory: code/hf/example/weights
   state_directory: code/hf/example/state
 

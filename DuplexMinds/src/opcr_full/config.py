@@ -6,7 +6,7 @@ import yaml
 
 from .paths import WORK, digest, path
 
-DEFAULT = "code/OPCR-FULL/configs/train.yaml"
+DEFAULT = "DuplexMinds/configs/train.yaml"
 
 
 def validate(cfg):

@@ -8,17 +8,17 @@ from pathlib import Path
 import time
 import uuid
 
-ROOT = Path(__file__).resolve().parents[4]
-WORK = ROOT / "code/OPCR-FULL"
+ROOT = Path(__file__).resolve().parents[3]
+WORK = ROOT / "DuplexMinds"
 OUTPUT = ROOT / "code/hf"
 
 
 def path(value, write=False):
-    """Resolve a project-relative path; writes stay inside the new code tree."""
+    """Restrict writes to the training workspace and existing code outputs."""
     candidate = Path(value)
     candidate = (ROOT / candidate).resolve() if not candidate.is_absolute() else candidate.resolve()
-    boundary = ROOT / "code" if write else ROOT
-    if not candidate.is_relative_to(boundary):
+    boundaries = (WORK, ROOT / "code") if write else (ROOT,)
+    if not any(candidate.is_relative_to(base) for base in boundaries):
         raise ValueError(f"Path escapes permitted directory: {value}")
     return candidate
 

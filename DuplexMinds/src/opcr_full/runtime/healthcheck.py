@@ -139,7 +139,7 @@ def watch(cfg, interval=7200, once=False):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--config", default="code/OPCR-FULL/configs/train.yaml")
+    parser.add_argument("--config", default="DuplexMinds/configs/train.yaml")
     parser.add_argument("--interval", type=int, default=7200)
     parser.add_argument("--once", action="store_true")
     args = parser.parse_args()

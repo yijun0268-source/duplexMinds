@@ -5,7 +5,7 @@ from pathlib import Path
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "code/OPCR-FULL/src"))
+sys.path.insert(0, str(ROOT / "DuplexMinds/src"))
 
 from opcr_full.paths import digest
 from opcr_full.rollout.scoring import score_group

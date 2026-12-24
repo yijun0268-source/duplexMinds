@@ -22,9 +22,9 @@ python -m unittest discover -s tests -v
 
 ### 如何读懂输出
 
-[示例](../examples/score_turn.py)给出四条模拟回答的判定结果，调用训练使用的 [`score_group`](../code/OPCR-FULL/src/opcr_full/rollout/scoring.py)。它不生成语音，也不访问在线模型。
+[示例](../examples/score_turn.py)给出四条模拟回答的判定结果，调用训练使用的 [`score_group`](../DuplexMinds/src/opcr_full/rollout/scoring.py)。它不生成语音，也不访问在线模型。
 
-对于需要探测自主能力的任务，先禁用委派，将四次独立尝试的成功比例记为 `p_hat`。再对允许委派的四条候选轨迹评分。示例选择 [`verified_handoff_v2`](../code/OPCR-FULL/src/opcr_full/rewards/world.py)，参数为 `alpha = 0.5`、`lambda_cost = 0.1`。
+对于需要探测自主能力的任务，先禁用委派，将四次独立尝试的成功比例记为 `p_hat`。再对允许委派的四条候选轨迹评分。示例选择 [`verified_handoff_v2`](../DuplexMinds/src/opcr_full/rewards/world.py)，参数为 `alpha = 0.5`、`lambda_cost = 0.1`。
 
 ```text
 R_main = S + 0.5 × (1 − p_hat) × H − 0.1 × N
@@ -39,11 +39,11 @@ R_main = S + 0.5 × (1 − p_hat) × H − 0.1 × N
 | 委派一次，结果未起作用，答对 | 0.900 | 0.900 |
 | 直接答错 | 0.000 | 0.000 |
 
-`Reward` 是主奖励，`Advantage` 表示回答在同一组中的相对表现。真实训练还可在成功的回答之间用[交互信号](../code/OPCR-FULL/src/opcr_full/rewards/interaction.py)微调优势值。它观察的是 80 毫秒一帧的文本通道事件，无法直接衡量用户听到声音前的延迟。
+`Reward` 是主奖励，`Advantage` 表示回答在同一组中的相对表现。真实训练还可在成功的回答之间用[交互信号](../DuplexMinds/src/opcr_full/rewards/interaction.py)微调优势值。它观察的是 80 毫秒一帧的文本通道事件，无法直接衡量用户听到声音前的延迟。
 
 ### 查看训练资源分配
 
-先设置源码路径。Linux 和 macOS 使用 `export PYTHONPATH=code/OPCR-FULL/src`，PowerShell 使用 `$env:PYTHONPATH = "code/OPCR-FULL/src"`。
+先设置源码路径。Linux 和 macOS 使用 `export PYTHONPATH=DuplexMinds/src`，PowerShell 使用 `$env:PYTHONPATH = "DuplexMinds/src"`。
 
 ```bash
 python -m opcr_full.cli --config examples/plan.yaml plan
@@ -84,12 +84,12 @@ python inference_voicechat/run_audio_inference.py --manifest data/AgentChat/audi
 
 ## 训练与验证
 
-[训练入口](../code/OPCR-FULL/src/opcr_full/cli.py)区分 `plan`、`validate`、`launch` 与 `stop`。完整训练使用两台各有 8 张 GPU 的节点，其中 8 张用于 FSDP 训练，5 张用于策略采样，2 张用于评判，1 张运行冻结参考模型。训练更新前端全部参数，保留原有 TTS。
+[训练入口](../DuplexMinds/src/opcr_full/cli.py)区分 `plan`、`validate`、`launch` 与 `stop`。完整训练使用两台各有 8 张 GPU 的节点，其中 8 张用于 FSDP 训练，5 张用于策略采样，2 张用于评判，1 张运行冻结参考模型。训练更新前端全部参数，保留原有 TTS。
 
 公开代码不含以下实验资源。
 
-- **数据与权重**。训练集采用 [`grpo_turn_v1`](../code/OPCR-FULL/src/opcr_full/data/loader.py) 格式，需提供音频、训练清单、对应校验值、初始策略权重和本地评判模型。推理清单与训练清单结构不同。
-- **提示模板**。需提供 `DPO/prompt_v2.py`，以及 `code/OPCR-FULL/src/opcr_full/judging/prompt_templates/` 下的 `backbrain.md`、`handoff.md` 和 `grounding.md`。
-- **运行配置**。需根据环境提供完整的 `code/OPCR-FULL/configs/train.yaml`、共享存储、节点信息与验证材料。现有[启动器](../code/OPCR-FULL/src/opcr_full/runtime/cluster.py)面向阿里云 PAI-DLC，依赖本机已授权的阿里云 CLI、WebSockets 和远程 Python 环境。执行 `launch` 会启动远程计算任务。
+- **数据与权重**。训练集采用 [`grpo_turn_v1`](../DuplexMinds/src/opcr_full/data/loader.py) 格式，需提供音频、训练清单、对应校验值、初始策略权重和本地评判模型。推理清单与训练清单结构不同。
+- **提示模板**。需提供 `DPO/prompt_v2.py`，以及 `DuplexMinds/src/opcr_full/judging/prompt_templates/` 下的 `backbrain.md`、`handoff.md` 和 `grounding.md`。
+- **运行配置**。需根据环境提供完整的 `DuplexMinds/configs/train.yaml`、共享存储、节点信息与验证材料。现有[启动器](../DuplexMinds/src/opcr_full/runtime/cluster.py)面向阿里云 PAI-DLC，依赖本机已授权的阿里云 CLI、WebSockets 和远程 Python 环境。执行 `launch` 会启动远程计算任务。
 
-初次阅读可以从[输入边界](../code/OPCR-FULL/src/opcr_full/data/schema.py)、[同策略采样](../code/OPCR-FULL/src/opcr_full/rollout/collector.py)和[组内优势](../code/OPCR-FULL/src/opcr_full/rewards/advantages.py)入手，再看[训练循环](../code/OPCR-FULL/src/opcr_full/training/loop.py)如何串起采样、更新与保存。
+初次阅读可以从[输入边界](../DuplexMinds/src/opcr_full/data/schema.py)、[同策略采样](../DuplexMinds/src/opcr_full/rollout/collector.py)和[组内优势](../DuplexMinds/src/opcr_full/rewards/advantages.py)入手，再看[训练循环](../DuplexMinds/src/opcr_full/training/loop.py)如何串起采样、更新与保存。

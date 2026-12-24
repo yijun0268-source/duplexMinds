@@ -4,7 +4,7 @@
 
 <p align="center">
   <a href="README.en.md">English</a> ·
-  <a href="https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4">下载 4K 原片</a> ·
+  <a href="#演示视频">观看演示</a> ·
   <a href="#快速上手">快速上手</a> ·
   <a href="docs/guide.md">运行指南</a> ·
   <a href="LICENSE">MIT</a>
@@ -16,15 +16,9 @@
 
 用户在助手说话时插了一句“嗯”，助手应该继续。如果用户接着说“等等，我没有鸡蛋了”，助手就该停下来，换一道菜。DuplexMinds 研究语音智能体怎样听出这种区别，以及什么时候需要把任务交给另一个模型。
 
-<p align="center">
-  <a href="https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4">
-    <img src="docs/media/blue-hour.gif" width="920" alt="用户用语音要求制作 Blue Hour 爵士音乐会网页，助手委派任务并展示带购票按钮的页面">
-  </a>
-  <br>
-  <sub>03:48 · 用一句话制作 Blue Hour 音乐会网页</sub>
-</p>
-
 ## 演示视频
+
+https://github.com/user-attachments/assets/f571a1a3-5d7c-421e-9412-0f49e3118f95
 
 **04:47** &nbsp; [下载 720p 视频 · 19 MB](https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4) &nbsp;·&nbsp; [下载 4K 原片 · 98 MB](https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4) &nbsp;·&nbsp; [素材说明与校验值](docs/media/README.md)
 
@@ -45,9 +39,9 @@
 
 | 想了解的问题 | 对应实现 |
 | --- | --- |
-| 如何区分附和与打断？ | [交互评分](code/OPCR-FULL/src/opcr_full/rewards/interaction.py)按帧检查是否继续说话、何时停止。 |
-| 什么时候委派值得付出代价？ | [采样](code/OPCR-FULL/src/opcr_full/rollout/collector.py)和[组内评分](code/OPCR-FULL/src/opcr_full/rollout/scoring.py)比较自主作答与允许委派时的结果。 |
-| 怎样把反馈用于训练？ | [优势计算](code/OPCR-FULL/src/opcr_full/rewards/advantages.py)以任务结果为主，再由 [FSDP 训练器](code/OPCR-FULL/src/opcr_full/training/trainer.py)更新前端策略。 |
+| 如何区分附和与打断？ | [交互评分](DuplexMinds/src/opcr_full/rewards/interaction.py)按帧检查是否继续说话、何时停止。 |
+| 什么时候委派值得付出代价？ | [采样](DuplexMinds/src/opcr_full/rollout/collector.py)和[组内评分](DuplexMinds/src/opcr_full/rollout/scoring.py)比较自主作答与允许委派时的结果。 |
+| 怎样把反馈用于训练？ | [优势计算](DuplexMinds/src/opcr_full/rewards/advantages.py)以任务结果为主，再由 [FSDP 训练器](DuplexMinds/src/opcr_full/training/trainer.py)更新前端策略。 |
 | 如何从音频得到文本回复？ | [VoiceChat 离线推理](inference_voicechat/run_audio_inference.py)读取音频清单并输出预测文本。 |
 
 ## 快速上手

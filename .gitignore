@@ -37,10 +37,10 @@ Thumbs.db
 /code/hf/
 /code/OPCR/.deps/
 /code/OPCR/validation/
-/code/OPCR-FULL/configs/train.yaml
-/code/OPCR-FULL/runs/
-/code/OPCR-FULL/cache/
-/code/OPCR-FULL/tmp/
+/DuplexMinds/configs/train.yaml
+/DuplexMinds/runs/
+/DuplexMinds/cache/
+/DuplexMinds/tmp/
 *.safetensors
 *.nemo
 *.ckpt
