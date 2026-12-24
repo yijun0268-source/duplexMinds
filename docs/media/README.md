@@ -1,6 +1,6 @@
 # DuplexMinds 演示素材 · Demo media
 
-[播放 720p 视频](duplexminds.mp4) · [下载 4K 原片](https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4)
+[下载 720p 视频](https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4) · [下载 4K 原片](https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4)
 
 视频长 4 分 47 秒。用户语音为合成音，模型回复来自录音。回放缩短了等待时间，不能用于测量端到端延迟。网页和 PDF 预览来自实际输出，时间线、编辑器、图表和日历根据记录的操作绘制。演示在本地环境中完成，没有实际购票或修改外部日历。
 
