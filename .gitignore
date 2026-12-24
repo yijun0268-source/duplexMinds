@@ -1,0 +1,55 @@
+# Python environments, caches and build outputs
+__pycache__/
+*.py[cod]
+.venv*/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+build/
+dist/
+*.egg-info/
+
+# Workstation settings and credentials
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+*.log
+*.tmp
+
+# Local model assets, datasets and experiment outputs
+/Speech/
+/DPO/
+/models/
+/data/
+/OPCR/data/
+/outputs/
+/inference_voicechat/.runtime-cache/
+/inference_voicechat/model_logs/
+/inference_voicechat/runtime_assets/
+/code/hf/
+/code/OPCR/.deps/
+/code/OPCR/validation/
+/code/OPCR-FULL/configs/train.yaml
+/code/OPCR-FULL/runs/
+/code/OPCR-FULL/cache/
+/code/OPCR-FULL/tmp/
+*.safetensors
+*.nemo
+*.ckpt
+*.pth
+*.pt
+*.wav
+*.jsonl
+!examples/*.jsonl
+
+# Full-resolution video masters belong in GitHub Releases
+*.mp4
+!docs/media/duplexminds.mp4

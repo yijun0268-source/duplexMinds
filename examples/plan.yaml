@@ -1,0 +1,64 @@
+# Illustrative, CPU-only input for the "plan" subcommand.
+# This is not a launch configuration or a record of an actual training run.
+schema_version: opcr_full_training_v1
+run:
+  name: example
+  directory: code/OPCR-FULL/runs/example
+  weights_directory: code/hf/example/weights
+  state_directory: code/hf/example/state
+
+opcr:
+  backbrain_execution: reference_blind_v3
+  reward_version: verified_handoff_v2
+  K: 4
+  G: 4
+  alpha: 0.5
+  lambda_cost: 0.1
+
+cluster:
+  nodes:
+    - name: training
+      devices:
+        trainer: [0, 1, 2, 3, 4, 5, 6, 7]
+    - name: sampling
+      devices:
+        policy: [0, 1, 2, 3, 4]
+        judge: [5, 6]
+        reference: [7]
+
+model:
+  initial_checkpoint: models/example/front.safetensors
+  reference_checkpoint: models/example/front.safetensors
+  precision: fp32_compute_fp32_master
+  trainable_parameters: 10089163648
+  freeze_tts: true
+  lora: false
+
+training:
+  world_size: 8
+  microbatch: 1
+  gradient_accumulation_steps: 4
+  global_effective_trajectories: 32
+  epochs: 1
+  learning_rate: 1.0e-6
+  kl_beta: 0.01
+  clip_epsilon: 0.2
+  weights_only: true
+  save_every_updates: 20
+  save_state_every_updates: 10
+  retained_training_states: 1
+
+data:
+  train: data/example/turns.jsonl
+  sha256: null
+  expected_turns: 0
+sampling:
+  temperature: 1.0
+  top_p: 1
+runtime:
+  defer_verification: true
+judge:
+  backend: transformers
+  thinking: false
+interaction_reward:
+  auxiliary_advantage_limit: 0.1

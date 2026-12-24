@@ -1,0 +1,3 @@
+# CPU scoring example, resource planner and tests only
+jsonschema>=4,<5
+PyYAML>=6,<7
