@@ -1,127 +1,127 @@
 <h1 align="center">DuplexMinds</h1>
 
-<p align="center"><a href="README.en.md">English</a></p>
+<p align="center"><a href="README.zh-CN.md">Chinese version</a></p>
 
-近年来，全双工语音大模型已经能够处理正常的问答与交互。然而，随着用户需求日益复杂，仅依赖语音智能体自身的**知识储备、推理能力与工具使用能力**，往往难以完成复杂的现实任务。
+Full-duplex speech models can already handle everyday questions and interactions. As user requests grow more complex, a voice agent’s own **knowledge, reasoning and tool-use capabilities** are often insufficient for real-world tasks.
 
-**前后脑协作架构**为解决这一问题提供了一种有效途径。全双工语音智能体作为前脑，将用户任务委派给能力强大的后脑，拿到后脑反馈后继续工作。
+**Front–back brain collaboration** offers a way to address this problem. The full-duplex voice agent acts as the front brain. It delegates a user task to a more capable back brain and continues working with the returned result.
 
-## 演示视频
+## Demo
 
 https://github.com/user-attachments/assets/f571a1a3-5d7c-421e-9412-0f49e3118f95
 
-[下载 720p 视频](https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4) · [下载 4K 原片](https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4)
+[Download 720p](https://github.com/yijun0268-source/duplexMinds/raw/refs/heads/main/docs/media/duplexminds.mp4) · [Download 4K](https://github.com/yijun0268-source/duplexMinds/releases/download/demo-v1/DuplexMinds-4K.mp4)
 
-## 前后脑协作中的委派与自答
+## Delegation and independent replies
 
-复杂的语音请求可能包含识别意图、检索事实、多步推理和调用工具等步骤。前脑可以异步委派任务，后脑将结果返回给前脑。
+A complex voice request may involve identifying intent, retrieving facts, reasoning through multiple steps and calling a tool. The front brain can delegate a task asynchronously and receive the result from the back brain.
 
-当前前脑存在委派与自答不协调的问题。**过度委派**会增加时延和计算成本，**过度自答**会降低任务完成率。
+**Over-delegation** increases latency and compute cost. **Answering too often without help** reduces the task completion rate.
 
-让模型认识到自己的**能力边界**，自己选择何时调用后脑，是一种有前景的方案。然而，随着前脑自身能力在训练中动态提升，传统的 SFT 和 RL 方法难以合理平衡前脑能力与后脑委派时机。
+A promising approach is to let the front brain recognize the limits of its own capabilities and decide when to call the back brain. As the front brain improves during training, conventional SFT and RL methods struggle to balance its changing capabilities with the timing of delegation.
 
-## 训练方法
+## Training methods
 
-以英伟达提出的前后脑协作架构为例，现有方法通过预先标注需要委派的任务，利用**监督微调（SFT）**让前脑学习何时寻求后脑协助。训练初期，前脑需要帮助。训练后期，前脑已经能够独立解决问题，但固定示范中的委派标签没有变化，前脑仍然委派。
+In NVIDIA’s front–back brain architecture, tasks that need delegation are labeled in advance. **Supervised fine-tuning (SFT)** teaches the front brain when to ask for help. Early in training, it needs help. Later, it can solve the same task alone but still delegates because the labels stay fixed.
 
-传统的**组相对策略优化（GRPO）**虽然支持在线训练，但仅关注回答正确性时，前脑自己答对和在后脑帮助下答对都获得 1 分，难以判断一次委派是否真正必要。
+Traditional **Group Relative Policy Optimization (GRPO)** supports online training. When final answer correctness is the only reward, a correct independent answer and a correct answer with back-end help both earn 1 point. The reward ignores whether delegation was necessary.
 
-现有的**教师–学生课程学习（TSCL）**根据学习进度调整训练任务，而**面向能力缺陷的任务演化方法（SENTINEL）**根据任务表现与失败轨迹构建新的训练任务。
+**Teacher–Student Curriculum Learning (TSCL)** adjusts the task mix based on learning progress. **SENTINEL** creates new tasks from task performance and failure traces to address capability gaps.
 
-**如何使训练数据持续适应前脑的能力变化？**
+**How should training data adapt as the front brain’s capabilities change?**
 
-| 训练方法 | 在线训练 | 过度委派与委派不足 | 按当前能力调整委派奖励 | 按历史效果调整训练数据 |
+| Training method | Online training | Over- and under-delegation | Adjusts delegation reward to current ability | Adjusts training data using past results |
 | --- | :---: | :---: | :---: | :---: |
-| DPO（固定偏好对） | ✗ | ✓ | ✗ | ✗ |
-| SFT（固定示范） | ✗ | ✗ | ✗ | ✗ |
-| 传统 GRPO（仅看对错） | ✓ | ✗ | ✗ | ✗ |
+| DPO (fixed preference pairs) | ✗ | ✓ | ✗ | ✗ |
+| SFT (fixed demonstrations) | ✗ | ✗ | ✗ | ✗ |
+| Traditional GRPO (correctness only) | ✓ | ✗ | ✗ | ✗ |
 | DelegateRL | ✓ | ✓ | ✓ | ✗ |
-| **DuplexMinds（完整方法）** | ✓ | ✓ | ✓ | ✓ |
+| **DuplexMinds (full method)** | ✓ | ✓ | ✓ | ✓ |
 
-为此，我们提出根据前脑当前能力**动态校准委派奖励**，并结合历史优化经验**自主调整训练数据**。
+We propose **dynamically calibrating the delegation reward** to the front brain’s current ability and **adapting training data** based on past optimization results.
 
 ## DelegateRL
 
 **Capability-Calibrated Reinforcement Learning for Task Delegation**
 
-训练初期，前脑需要帮助时，倾向于委派。训练后期，前脑能够独立回答同一个问题时，倾向于自主作答。DelegateRL 根据前脑当前独立解决任务的能力动态调整委派奖励。
+Early in training, the front end needs help and delegation is favored. Later, it can answer the same question on its own and a local reply is favored. DelegateRL dynamically adjusts the delegation reward based on the front end’s current ability to solve the task on its own.
 
-### 评估前脑当前能力
+### Assess the front end’s current ability
 
-每次前脑采样前，保持问题和模型权重相同，禁止调用后脑。通过 $K$ 次独立尝试，评判每次回答是否正确，估计前脑独立完成这项任务的成功率。
+Before each front-end rollout, use the same question and the same weights. Disable calls to the back end. Judge $K$ independent attempts to estimate the front end’s local success rate.
 
 $$
 \hat{p}_t(x)=\frac{1}{K}\sum_{k=1}^{K}S_k^{\mathrm{probe}}
 $$
 
-### 前脑自主选择是否委派
+### During the front-end rollout
 
-保持问题和模型权重不变，只改变后脑的可用性。前脑可以直接回答，也可以委派给后脑。
+Back-end calls are optional. The question and weights stay fixed. Only back-end access changes. The front end can reply locally or delegate.
 
-- 回答正确时 $S_i=1$，否则为 0。
-- 后脑调用次数记为 $N_i$。当 $N_i>0$ 时有 $d_i=1$，否则为 0。
+- $S_i=1$ if the answer is correct, 0 otherwise.
+- $N_i$ counts calls. If $N_i>0$ then $d_i=1$, otherwise 0.
 
-### 校准委派奖励
+### Calibrate the delegation reward
 
 $$
 R_i = S_i + \alpha d_i \bigl(S_i - \hat{p}_t(x)\bigr) - \lambda N_i
 $$
 
-奖励由任务得分、加权收益和调用成本组成。对于委派后的回答，在任务得分上加上 $\alpha$ 乘以任务得分与独立成功率之差，再为每次后脑调用扣除 $\lambda$。
+The reward combines the task score, weighted gain and call cost. For a delegated reply, add $\alpha$ times the difference between the task score and the local success rate. Then subtract $\lambda$ for each back-end call.
 
-**两种回答都正确时，调用一次后脑能增加多少奖励？**
+**How much does one call add if both replies are correct?**
 
 $$
 \Delta R = \alpha\bigl(1-\hat{p}_t(x)\bigr)-\lambda
 $$
 
-随着前脑独立成功率提高，委派获得的额外奖励减少。前脑学习何时独立完成任务、何时向后脑寻求帮助。
+As local success rises, delegation earns less. The front end learns when to act on its own and when to ask the back end for help.
 
-## 多场景语音数据集
+## Multi-scenario speech dataset
 
-我们构建了多场景语音数据集，以提高对多样化任务和长尾任务的覆盖，支持前后脑协作与模型自适应训练。
+We constructed a multi-scenario speech dataset to improve coverage of diverse and long-tail tasks, supporting front–back brain collaboration and adaptive model training.
 
-| 数据类别 | 会话数 | 助手回合数 | 用户语音时长（小时） |
+| Speech data category | Source sessions | Assistant turns | User speech (h) |
 | --- | ---: | ---: | ---: |
-| 世界知识问答 | 24,227 | 24,227 | 52.65 |
-| 原生工具调用 | 14,805 | 23,167 | 55.74 |
-| 前后脑协作对话 | 10,000 | 29,900 | 68.47 |
-| **合计** | **49,032** | **77,294** | **176.86** |
+| World knowledge | 24,227 | 24,227 | 52.65 |
+| Native tools | 14,805 | 23,167 | 55.74 |
+| Front–back dialogue | 10,000 | 29,900 | 68.47 |
+| **Total** | **49,032** | **77,294** | **176.86** |
 
-低频任务仍可能训练不足，因此需要自适应地选择和生成训练数据。
+Low-frequency tasks may still receive insufficient training, motivating adaptive data selection and generation.
 
-## 自适应数据选择与生成
+## Adaptive data selection and generation
 
-模型表现指导训练数据的选择。每隔 **10 个检查点**，结合历史和当前结果指导下一轮训练。
+Model performance guides the choice of training data. **Every 10 checkpoints**, past and current results guide the next round.
 
-1. **Qwen4 对比轨迹**，分析成功和失败的尝试。
-2. **调整训练数据**，针对薄弱能力增加任务或重新采样。
-3. **重新训练前脑**，使用结合 OPCR 和 GRPO 的 DelegateRL。
-4. **在新任务上检查进展**，观察成功率和后脑调用次数。
+1. **Qwen4 compares traces** from successful and failed attempts.
+2. **Adjust the training data** by adding or resampling tasks for weak skills.
+3. **Retrain the front end** using DelegateRL with OPCR and GRPO.
+4. **Check progress on new tasks** using success rate and back-end calls.
 
-### 如何定位错误？
+### How does the system locate an error?
 
-**3 个马克杯**，每个 5 美元，每单运费 3 美元，合计 **18 美元**。
+**3 mugs** at &#36;5 each, plus &#36;3 shipping per order. Total **&#36;18**.
 
-| 分析层次 | 检查内容 | 轨迹记录 |
+| Level | What does each level check? | What do the recorded traces show? |
 | --- | --- | --- |
-| 基本信息 | 模型是否提取了正确的输入？对照原始任务和工具输入，检查物品、数值、属性、运算符和条件。 | 数量为 3，单价为 5 美元，运费为 3 美元。工具输入均正确。 |
-| 关系结构 | 模型是否正确应用了规则？检查数值与物品的对应关系、运算之间的依赖关系以及每条规则的适用范围。 | 自答 A 收取了 9 美元运费，回放中只收取了 3 美元运费。自答 A 将运费计算了三次。 |
-| 推理与协作决策 | 推理是否正确？委派是否必要？检查前脑能独立解决什么、何时求助、发送了什么，以及如何使用后脑回复。 | 对比自答 A、自答 B 和委派三条轨迹。 |
+| Primitive information | Did the model extract the correct inputs? Check the items, values, attributes, operators and conditions against the original task and tool inputs. | Quantity = 3, price = &#36;5, fee = &#36;3. All three tool inputs are correct. |
+| Relational structure | Did the model apply the rule correctly? Check how values map to items, how operations depend on each other and where each rule applies. | Local A charges &#36;9 for shipping. Replay charges &#36;3. Local A charged shipping three times instead of once. |
+| Reasoning and collaborative decision-making | Was the reasoning correct, and was delegation necessary? Check what the front end can solve alone, when it asks for help, what it sends and how it uses the reply. | Compare Local A, Local B and the delegated route. |
 
-| 路径 | 请求 | 结果 | 最终答案 | 调用次数 |
+| Route | Request | Result | Final | Calls |
 | --- | --- | ---: | ---: | ---: |
-| 自答 A | 3 × (5 + 3) | 24 美元 | 24 美元 ✗ | 0 |
-| 自答 B | 3 × 5 + 3 | 18 美元 | 18 美元 ✓ | 0 |
-| 委派 | 在 15 美元的基础上加一次 3 美元运费 | 18 美元 | 18 美元 ✓ | 1 |
+| Local A | 3 × (&#36;5 + &#36;3) | &#36;24 | &#36;24 ✗ | 0 |
+| Local B | 3 × &#36;5 + &#36;3 | &#36;18 | &#36;18 ✓ | 0 |
+| Delegated | Add &#36;3 once to &#36;15. | &#36;18 | &#36;18 ✓ | 1 |
 
-模型错误指导数据选择，使训练数据与模型能力共同改进。
+Model errors guide data selection, enabling training data and model capabilities to improve together.
 
-## 实时交互能力
+## Real-time interaction
 
-引入前后脑架构来提升模型的复杂推理能力，是否会影响其原有的实时交互能力？
+Does introducing a front–back brain architecture to improve complex reasoning affect the model’s existing real-time interaction ability?
 
-| 智能体 | 打断后接话率 ↑ | 平均接话延迟（毫秒）↓ | 用户停顿时抢话率 ↓ | 用户说话时抢话率 ↓ |
+| Agent | Reply rate after an interruption ↑ | Average reply delay (ms) ↓ | Cuts in during pauses ↓ | Cuts in while the user is speaking ↓ |
 | --- | ---: | ---: | ---: | ---: |
 | Moshi (2024) | 34.50% | 227.2 | 15.33% | 12.73% |
 | BayLing-Duplex (2026) | 81.50% | 2670.9 | 6.57% | 29.09% |
@@ -131,8 +131,8 @@ $$
 | VoiceChat (2026) | 98.50% | 516.5 | 10.22% | 3.64% |
 | **DuplexMinds (Ours)** | **99.50%** | **434.2** | **11.68%** | **5.45%** |
 
-↑ 越高越好，↓ 越低越好。
+↑ Higher is better. ↓ Lower is better.
 
-DuplexMinds 的打断后接话率为 **99.50%**，在 7 个智能体中**排名第一**。平均接话延迟相较于基座模型 VoiceChat 从 516.5 毫秒降至 **434.2 毫秒**，**缩短约 16%**。
+DuplexMinds ranked **first among seven agents** with a **99.50%** reply rate after an interruption. Average reply delay decreased from 516.5 ms for the VoiceChat base model to **434.2 ms**, a reduction of **about 16%**.
 
-在引入前后脑协作训练架构后，前脑仍保持了良好的实时交互能力。
+The front brain retained strong real-time interaction capabilities after the introduction of front–back brain collaborative training.
